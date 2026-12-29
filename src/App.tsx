@@ -1,0 +1,121 @@
+import React from 'react';
+import { SlideDeck, type SlideItem } from './components/SlideDeck';
+import { Slide01GeminiVideo } from './slides/Slide01GeminiVideo';
+import { Slide02WordByWord } from './slides/Slide02WordByWord';
+import { Slide03OldWorld } from './slides/Slide03OldWorld';
+import { Slide04WordsToNumbers } from './slides/Slide04WordsToNumbers';
+import { Slide05AxesFirst } from './slides/Slide05AxesFirst';
+import { Slide06SentenceTrick } from './slides/Slide06SentenceTrick';
+import { Slide07UnderstandingFloors } from './slides/Slide07UnderstandingFloors';
+import { Slide08PixarMovie } from './slides/Slide08PixarMovie';
+import { Slide09HPLabPrep } from './slides/Slide09HPLabPrep';
+import { Slide10HPDistances } from './slides/Slide10HPDistances';
+import { Slide11HPFloors } from './slides/Slide11HPFloors';
+
+const SLIDES: SlideItem[] = [
+  {
+    id: 'gemini-video',
+    section: 'פתיחה',
+    title: 'שואלים את Gemini — ורואים מילה אחרי מילה',
+    shortLabel: '1. Gemini חי',
+    presenterNote:
+      'הפעילו את ההדמיה (ואפשר גם בהילוך איטי!) ושאלו את התלמידים: מה שמתם לב שקורה לתשובה? היא נכתבת מילה אחת בכל פעם!',
+    component: <Slide01GeminiVideo />,
+  },
+  {
+    id: 'word-by-word',
+    section: 'פתיחה',
+    title: 'הסוד: לולאת ניחוש המילה הבאה',
+    shortLabel: '2. מילה הבאה',
+    presenterNote:
+      'חושפים את הסוד: כל התשובה של Gemini היא לולאה אחת שחוזרת על עצמה — מנחשים מילה אחת קדימה, מדביקים לסוף, וחוזרים!',
+    component: <Slide02WordByWord />,
+  },
+  {
+    id: 'old-world',
+    section: 'העולם הישן',
+    title: 'Google Autocomplete: לספור מה אנשים חיפשו',
+    shortLabel: '3. העולם הישן',
+    presenterNote:
+      'עברו בין 3 הטאבים כדי להראות מתי העולם הישן עבד (ביטוי נפוץ) ומתי הוא נשבר לגמרי (משפט חדש וארוך) — כי הוא רק ספר צירופים של מילים אחרונות.',
+    component: <Slide03OldWorld />,
+  },
+  {
+    id: 'words-to-numbers',
+    section: 'העולם החדש',
+    title: 'לכל מילה יש תכונות במספרים — בואו נפיל מילים לסורק!',
+    shortLabel: '4. תכונות',
+    presenterNote:
+      'בלי צירים ובלי נוסחאות: כל מילה היא סט מספרים לפי תכונות (חיה, בית, אכיל, בלגן, מתכת, מהירות, אדום, כדור, פעולה, בחצר) — שגם יעזרו לנו מיד בהעברת תכונות במשפט!',
+    component: <Slide04WordsToNumbers />,
+  },
+  {
+    id: 'axes-first',
+    section: 'העולם החדש',
+    title: 'מי קרוב ומי רחוק? משווים כרטיסי תכונות!',
+    shortLabel: '5. קרוב / רחוק',
+    presenterNote:
+      'משווים 2 כרטיסים זה לצד זה: כלב מול חתול (+99!), מקרר מול טלפון (+94!), אח קטן מול טירקס, וכלב מול מקרר (שלילי!).',
+    component: <Slide05AxesFirst />,
+  },
+  {
+    id: 'sentence-trick',
+    section: 'העולם החדש',
+    title: 'הבעיה והטריק: איך משפט שלם נכנס לכרטיס אחד?',
+    shortLabel: '6. הטריק',
+    presenterNote:
+      'מראים שהכרטיס של "אדום" לבד כמעט כולו 0 (בלי הקשר) — ומציגים את הכלל של בניין ההבנה: בכל קומה כל מילה מעדכנת את הכרטיס שלה לפי המילים שלפניה!',
+    component: <Slide06SentenceTrick />,
+  },
+  {
+    id: 'pixar-movie',
+    section: 'העולם החדש',
+    title: 'הסרטון: המסע בבניין ההבנה — מהכניסה ועד הגג!',
+    shortLabel: '7. הסרטון',
+    presenterNote:
+      'קודם צופים בסרטון המונפש (12 סצנות עם כתוביות בעברית) כדי להבין אינטואיטיבית את בניין ההבנה, 4 החדרים והכרטיסים — ואז בשקף הבא מפרקים יחד מה בדיוק קרה לכל כרטיס!',
+    component: <Slide08PixarMovie />,
+  },
+  {
+    id: 'understanding-floors',
+    section: 'העולם החדש',
+    title: 'מה קרה בדיוק בסרטון? עוקבים אחרי הכרטיסים חדר אחרי חדר!',
+    shortLabel: '8. מאחורי הסרטון',
+    presenterNote:
+      'מחברים את הסרטון למספרים האמיתיים: עוברים קומה אחרי קומה (0 ← 1 ← 2 ← 3) דרך יועצי השאלות (פתק צהוב), יועצי התשובות (פתק כחול), הדיון בכיתה עם המורה והינשוף החכם — ולוחצים על כל ילד/מילה לראות איך הכרטיס שלה מתמלא עד למכונת הניחוש על הגג ("בחצר!" 67%)!',
+    component: <Slide07UnderstandingFloors />,
+  },
+  {
+    id: 'hp-lab-prep',
+    section: 'הארי פוטר (חי!)',
+    title: 'עוברים לעולם האמיתי: בניית מודל חי על הארי פוטר!',
+    shortLabel: '9. בניית מודל',
+    presenterNote:
+      'מסבירים לכיתה איך בונים מודל אמיתי אחד על הארי פוטר (שלומד יחד גם את כרטיסי המילים וגם את 3 קומות ההבנה!): 6,658 משפטים, 10 תכונות בכל כרטיס, מסתירים כל פעם מילה, מתקנים טעויות, ולוחצים על "הפעל אימון חי מולכם!"',
+    component: <Slide09HPLabPrep />,
+  },
+  {
+    id: 'hp-distances',
+    section: 'הארי פוטר (חי!)',
+    title: 'קרוב או רחוק? משווים כרטיסים אמיתיים מעולם הארי פוטר!',
+    shortLabel: '10. מרחקים',
+    presenterNote:
+      'משווים 2 כרטיסים אמיתיים שאומנו בדפדפן (הארי מול הרמיוני, רון מול ג׳יני, הארי מול וולדמורט, ג׳יימס מול לילי, הדוויג מול פוקס) ורואים את ציון הקרבה האמיתי ואת השכנים הקרובים ביותר של כל דמות — בלי שאף אחד הסביר למחשב מי זה מי!',
+    component: <Slide10HPDistances />,
+  },
+  {
+    id: 'hp-floors',
+    section: 'הארי פוטר (חי!)',
+    title: 'בניין ההבנה האמיתי: טרנספורמר 3 קומות חי על הארי פוטר!',
+    shortLabel: '11. קומות (חי!)',
+    presenterNote:
+      'אותו בניין הבנה מהסרטון — הפעם על טרנספורמר 3-שכבתי אמיתי! החליפו בין "וולדמורט מול הארי" ל"הארי מול וולדמורט" ו"הארי מול סוהרסן", ועלו מקומה 0 עד קומה 3 לראות את הכרטיס של "וצעק" ואת מכונת הניחוש מתהפכים בזמן אמת!',
+    component: <Slide11HPFloors />,
+  },
+];
+
+export const App: React.FC = () => {
+  return <SlideDeck slides={SLIDES} />;
+};
+
+export default App;
