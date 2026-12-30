@@ -55,15 +55,22 @@ export const SlideDeck: React.FC<SlideDeckProps> = ({ slides }) => {
     };
     const onCustomNext = () => goNext();
     const onCustomPrev = () => goPrev();
+    const onCustomGoto = (e: Event) => {
+      const targetId = (e as CustomEvent<string>).detail;
+      const idx = slides.findIndex((s) => s.id === targetId);
+      if (idx >= 0) setCurrent(idx);
+    };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('v2-next-slide', onCustomNext);
     window.addEventListener('v2-prev-slide', onCustomPrev);
+    window.addEventListener('v2-goto-slide', onCustomGoto);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('v2-next-slide', onCustomNext);
       window.removeEventListener('v2-prev-slide', onCustomPrev);
+      window.removeEventListener('v2-goto-slide', onCustomGoto);
     };
-  }, [slides.length]);
+  }, [slides]);
 
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
