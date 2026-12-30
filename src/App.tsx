@@ -7,6 +7,7 @@ import { Slide04WordsToNumbers } from './slides/Slide04WordsToNumbers';
 import { Slide05AxesFirst } from './slides/Slide05AxesFirst';
 import { Slide06SentenceTrick } from './slides/Slide06SentenceTrick';
 import { Slide07SimpleTransformer } from './slides/Slide07SimpleTransformer';
+import { Slide07bThreeStageTrace } from './slides/Slide07bThreeStageTrace';
 import { Slide06bBuildingImpl } from './slides/Slide06bBuildingImpl';
 import { Slide07UnderstandingFloors } from './slides/Slide07UnderstandingFloors';
 import { Slide08PixarMovie } from './slides/Slide08PixarMovie';
@@ -79,10 +80,19 @@ const SLIDES: SlideItem[] = [
     component: <Slide07SimpleTransformer />,
   },
   {
+    id: 'three-stage-trace',
+    section: 'העולם החדש',
+    title: 'דוגמה ב-3 שלבים: איך כל שלב מסתמך על השלב שלפניו ופותח סתירות!',
+    shortLabel: '8. 3 שלבים',
+    presenterNote:
+      'עוברים שלב אחרי שלב (0 ← 1 ← 2 ← 3) ורואים למה חייבים כמה שלבים: בשלב 2 "תפס" מקבל את "הכלב המהיר" רק כי "המהיר" קיבל אותו בשלב 1, ו"כדור" פותר את הסתירה (משחק ולא תרופה!); ובשלב 3 הכול מגיע ל"אדום" ← "בחצר!". למטה אפשר להמשיך לסרטון המאויר או לדלג ישר להארי פוטר.',
+    component: <Slide07bThreeStageTrace />,
+  },
+  {
     id: 'building-impl',
     section: 'העולם החדש',
     title: 'המסלול המאויר: איך מממשים את זה? "בניין ההבנה"!',
-    shortLabel: '8. הבניין',
+    shortLabel: '9. הבניין',
     presenterNote:
       'מציגים את הדרך המאוירת להבין את הטרנספורמר: מעבירים את כל המילים יחד דרך קומות של הבנה (4 חדרים בכל קומה), שבהן כל מילה מסתכלת אחורה ומעדכנת את הכרטיס שלה — עד שהמילה האחרונה מגיעה לגג עם כל הסיפור. מכאן עוברים ישר לסרטון!',
     component: <Slide06bBuildingImpl />,
@@ -91,7 +101,7 @@ const SLIDES: SlideItem[] = [
     id: 'pixar-movie',
     section: 'העולם החדש',
     title: 'הסרטון: המסע בבניין ההבנה — מהכניסה ועד הגג!',
-    shortLabel: '9. הסרטון',
+    shortLabel: '10. הסרטון',
     presenterNote:
       'קודם צופים בסרטון המונפש (12 סצנות עם כתוביות בעברית) כדי להבין אינטואיטיבית את בניין ההבנה, 4 החדרים והכרטיסים — ואז בשקף הבא מפרקים יחד מה בדיוק קרה לכל כרטיס!',
     component: <Slide08PixarMovie />,
@@ -100,7 +110,7 @@ const SLIDES: SlideItem[] = [
     id: 'understanding-floors',
     section: 'העולם החדש',
     title: 'מה קרה בדיוק בסרטון? עוקבים אחרי הכרטיסים חדר אחרי חדר!',
-    shortLabel: '10. מאחורי הסרטון',
+    shortLabel: '11. מאחורי הסרטון',
     presenterNote:
       'מחברים את הסרטון למספרים האמיתיים: עוברים קומה אחרי קומה (0 ← 1 ← 2 ← 3) דרך יועצי השאלות (פתק צהוב), יועצי התשובות (פתק כחול), הדיון בכיתה עם המורה והינשוף החכם — ולוחצים על כל ילד/מילה לראות איך הכרטיס שלה מתמלא עד למכונת הניחוש על הגג ("בחצר!" 67%)!',
     component: <Slide07UnderstandingFloors />,
@@ -109,7 +119,7 @@ const SLIDES: SlideItem[] = [
     id: 'hp-lab-prep',
     section: 'הארי פוטר (חי!)',
     title: 'עוברים לעולם האמיתי: בניית מודל חי על הארי פוטר!',
-    shortLabel: '11. בניית מודל',
+    shortLabel: '12. בניית מודל',
     presenterNote:
       'מסבירים לכיתה איך בונים מודל אמיתי אחד על הארי פוטר (שלומד יחד גם את כרטיסי המילים וגם את 3 קומות ההבנה!): 6,658 משפטים, תכונות בכל כרטיס, מסתירים כל פעם מילה, מתקנים טעויות, ולוחצים על "הפעל אימון חי מולכם!"',
     component: <Slide09HPLabPrep />,
@@ -118,7 +128,7 @@ const SLIDES: SlideItem[] = [
     id: 'hp-distances',
     section: 'הארי פוטר (חי!)',
     title: 'קרוב או רחוק? משווים כרטיסים אמיתיים מעולם הארי פוטר!',
-    shortLabel: '12. מרחקים',
+    shortLabel: '13. מרחקים',
     presenterNote:
       'משווים 2 כרטיסים אמיתיים שאומנו בדפדפן (הארי מול הרמיוני, רון מול ג׳יני, הארי מול וולדמורט, ג׳יימס מול לילי, הדוויג מול פוקס) ורואים את ציון הקרבה האמיתי ואת השכנים הקרובים ביותר של כל דמות — בלי שאף אחד הסביר למחשב מי זה מי!',
     component: <Slide10HPDistances />,
@@ -127,7 +137,7 @@ const SLIDES: SlideItem[] = [
     id: 'hp-floors',
     section: 'הארי פוטר (חי!)',
     title: 'בניין ההבנה האמיתי: טרנספורמר 3 קומות חי על הארי פוטר!',
-    shortLabel: '13. קומות (חי!)',
+    shortLabel: '14. קומות (חי!)',
     presenterNote:
       'אותו בניין הבנה מהסרטון — הפעם על טרנספורמר 3-שכבתי אמיתי! החליפו בין "וולדמורט מול הארי" ל"הארי מול וולדמורט" ו"הארי מול סוהרסן", ועלו מקומה 0 עד קומה 3 לראות את הכרטיס של "וצעק" ואת מכונת הניחוש מתהפכים בזמן אמת!',
     component: <Slide11HPFloors />,
