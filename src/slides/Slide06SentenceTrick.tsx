@@ -2,9 +2,15 @@ import React from 'react';
 import { Lightbulb, Sparkles, Unlink } from 'lucide-react';
 import { BipolarBar, FUN_TRAITS, FUN_WORDS, formatSigned, type TraitKey } from './Slide04WordsToNumbers';
 
-const SENTENCE = ['הכלב', 'המהיר', 'תפס', 'כדור', 'אדום'];
+const SENTENCE = [
+  { word: 'הכלב', traitHint: 'חיה', color: '#34D399' },
+  { word: 'המהיר', traitHint: 'מהירות', color: '#FB923C' },
+  { word: 'תפס', traitHint: 'פעולה', color: '#38BDF8' },
+  { word: 'כדור', traitHint: 'כדור / בחוץ', color: '#A3E635' },
+  { word: 'אדום', traitHint: 'צבע אדום', color: '#FBBF24' },
+];
 
-// Target card of "אדום" once it absorbs the traits of all preceding words
+// Target card of "אדום" once it absorbs traits from all preceding words
 const FULL_RED_TRAITS: Record<TraitKey, number> = {
   animal: 80,
   home: 55,
@@ -25,41 +31,121 @@ export const Slide06SentenceTrick: React.FC = () => {
   );
 
   return (
-    <div className="w-full h-full flex flex-col justify-between gap-2.5 animate-slide-up">
+    <div className="w-full h-full flex flex-col justify-between gap-2 animate-slide-up">
       {/* Header */}
       <div className="text-center">
-        <h2 className="text-xl md:text-3xl font-black text-white leading-tight">
+        <h2 className="text-xl md:text-2xl font-black text-white leading-tight">
           הבעיה והרעיון: איך מנחשים מילה הבאה כשלכל מילה יש כרטיס רק של עצמה?
         </h2>
       </div>
 
-      {/* Sentence Strip */}
-      <div className="p-2.5 rounded-3xl bg-[#0E1320] border border-slate-700/80 flex flex-wrap items-center justify-center gap-2">
-        {SENTENCE.map((w, i) => {
-          const isLast = i === SENTENCE.length - 1;
-          return (
-            <span
-              key={w}
-              className={`px-3.5 py-1 rounded-2xl border-2 text-base md:text-lg font-black ${
-                isLast
-                  ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-lg'
-                  : 'bg-[#07090F] border-dashed border-slate-700 text-slate-300'
-              }`}
+      {/* Sentence Strip with Curved Arrows Flowing from Every Earlier Word into the Last Word ("אדום") */}
+      <div className="px-4 pt-1 pb-2.5 rounded-3xl bg-[#0E1320] border border-slate-700/80 flex flex-col items-center">
+        <div className="w-full max-w-3xl">
+          {/* SVG Curved Arrows (6 equal columns of width 128 in 768px viewBox:
+              col0 "הכלב"=704, col1 "המהיר"=576, col2 "תפס"=448, col3 "כדור"=320 -> col4 "אדום"=192) */}
+          <svg viewBox="0 0 768 66" preserveAspectRatio="none" className="w-full h-14 overflow-visible">
+            <defs>
+              <marker id="arr-dog" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#34D399" />
+              </marker>
+              <marker id="arr-fast" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#FB923C" />
+              </marker>
+              <marker id="arr-caught" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#38BDF8" />
+              </marker>
+              <marker id="arr-ball" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#A3E635" />
+              </marker>
+            </defs>
+
+            <text
+              x="448"
+              y="12"
+              textAnchor="middle"
+              fill="#FDE68A"
+              fontSize="12"
+              fontWeight="900"
             >
-              {w}
-            </span>
-          );
-        })}
-        <span className="text-slate-500 font-black text-lg px-1">←</span>
-        <span className="px-3.5 py-1 rounded-2xl bg-emerald-500/15 border-2 border-emerald-400/60 text-emerald-300 text-base md:text-lg font-black">
-          ???
-        </span>
+              כל מילה מעבירה חלק מהתכונות שלה למילה האחרונה!
+            </text>
+
+            {/* From "הכלב" (704) -> "אדום" (180) */}
+            <path
+              d="M 704 64 C 680 16, 205 16, 180 58"
+              fill="none"
+              stroke="#34D399"
+              strokeWidth="2.5"
+              strokeDasharray="6 3"
+              markerEnd="url(#arr-dog)"
+              opacity="0.92"
+            />
+            {/* From "המהיר" (576) -> "אדום" (188) */}
+            <path
+              d="M 576 64 C 555 24, 215 24, 188 58"
+              fill="none"
+              stroke="#FB923C"
+              strokeWidth="2.5"
+              strokeDasharray="6 3"
+              markerEnd="url(#arr-fast)"
+              opacity="0.92"
+            />
+            {/* From "תפס" (448) -> "אדום" (196) */}
+            <path
+              d="M 448 64 C 430 33, 225 33, 196 58"
+              fill="none"
+              stroke="#38BDF8"
+              strokeWidth="2.5"
+              strokeDasharray="6 3"
+              markerEnd="url(#arr-caught)"
+              opacity="0.92"
+            />
+            {/* From "כדור" (320) -> "אדום" (204) */}
+            <path
+              d="M 320 64 C 305 42, 232 42, 204 58"
+              fill="none"
+              stroke="#A3E635"
+              strokeWidth="2.5"
+              strokeDasharray="6 3"
+              markerEnd="url(#arr-ball)"
+              opacity="0.95"
+            />
+          </svg>
+
+          {/* 5 Word Pills + Target ??? aligned under the arrows */}
+          <div className="grid grid-cols-6 gap-2 items-center text-center">
+            {SENTENCE.map((item, i) => {
+              const isLast = i === SENTENCE.length - 1;
+              return (
+                <div
+                  key={item.word}
+                  className={`px-2 py-1.5 rounded-2xl border-2 transition ${
+                    isLast
+                      ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-lg'
+                      : 'bg-[#07090F] border-slate-700 text-slate-200'
+                  }`}
+                >
+                  <div className="text-base md:text-lg font-black leading-tight">{item.word}</div>
+                  <div className="text-[10px] font-extrabold leading-tight mt-0.5" style={{ color: item.color }}>
+                    {isLast ? 'סופג את כולן!' : `+ ${item.traitHint}`}
+                  </div>
+                </div>
+              );
+            })}
+
+            <div className="px-2 py-1.5 rounded-2xl bg-emerald-500/15 border-2 border-emerald-400/60 text-emerald-300">
+              <div className="text-base md:text-lg font-black leading-tight">← ???</div>
+              <div className="text-[10px] font-extrabold text-emerald-200 leading-tight mt-0.5">המילה הבאה</div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Split: The Problem ("אדום" alone) vs The Idea ("אדום" absorbing all preceding words!) */}
+      {/* Split: The Problem ("אדום" alone) vs The Idea ("אדום" absorbing traits from all preceding words!) */}
       <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
         {/* Right (6 cols): The Problem */}
-        <div className="md:col-span-6 p-4 rounded-3xl bg-[#0E1320] border-2 border-rose-500/45 flex flex-col justify-between gap-2">
+        <div className="md:col-span-6 p-3.5 rounded-3xl bg-[#0E1320] border-2 border-rose-500/45 flex flex-col justify-between gap-2">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300 text-xs font-extrabold">
               <Unlink className="w-3.5 h-3.5" />
@@ -98,14 +184,14 @@ export const Slide06SentenceTrick: React.FC = () => {
         </div>
 
         {/* Left (6 cols): The Idea / Solution */}
-        <div className="md:col-span-6 p-4 rounded-3xl bg-gradient-to-b from-emerald-950/45 to-[#0E1320] border-2 border-emerald-400/55 flex flex-col justify-between gap-2">
+        <div className="md:col-span-6 p-3.5 rounded-3xl bg-gradient-to-b from-emerald-950/45 to-[#0E1320] border-2 border-emerald-400/55 flex flex-col justify-between gap-2">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">
               <Lightbulb className="w-3.5 h-3.5" />
-              <span>הרעיון (הפתרון!): להכניס למילה האחרונה את כל המשפט</span>
+              <span>הרעיון (הפתרון!): להעביר תכונות מכל מילה למילה האחרונה</span>
             </div>
-            <p className="text-xs md:text-sm font-bold text-slate-200">
-              אם נצליח להכניס לתוך הכרטיס של <strong className="text-amber-300">"אדום"</strong> את התכונות של <strong className="text-emerald-300">כל המילים שלפניה</strong> — כרטיס אחד כבר יכיל את כל הסיפור!
+            <p className="text-xs md:text-sm font-bold text-slate-200 leading-snug">
+              <strong className="text-emerald-300">כל מילה מעבירה חלק מהתכונות שלה למילה האחרונה ("אדום")</strong> — כך שהמשמעות של המילה האחרונה כבר כוללת את <strong className="text-white">משמעות כל המשפט</strong>!
             </p>
           </div>
 
@@ -130,16 +216,16 @@ export const Slide06SentenceTrick: React.FC = () => {
           </div>
 
           <div className="px-3.5 py-2 rounded-xl bg-emerald-950/60 border border-emerald-400/45 text-xs md:text-sm font-extrabold text-emerald-200 flex items-center justify-between gap-2">
-            <span>עכשיו כרטיס אחד מחזיק את כל התמונה ← הניחוש קל: <strong className="text-white">"בחצר!"</strong></span>
+            <span>עכשיו הכרטיס האחרון מחזיק את כל המשפט ← הניחוש קל: <strong className="text-white">"בחצר!"</strong></span>
             <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
           </div>
         </div>
       </div>
 
       {/* Bottom Bridge to Slide 7 (Implementation) */}
-      <div className="px-4 py-2 rounded-2xl bg-[#0E1320] border border-amber-400/35 flex items-center justify-between gap-3">
+      <div className="px-4 py-1.5 rounded-2xl bg-[#0E1320] border border-amber-400/35 flex items-center justify-between gap-3">
         <span className="text-xs md:text-sm font-bold text-slate-200">
-          <strong className="text-amber-300">השאלה הבאה:</strong> הרעיון מעולה — אבל <strong className="text-white">איך</strong> מכניסים את התכונות של כל המשפט לתוך הכרטיס של המילה האחרונה בצורה מסודרת?
+          <strong className="text-amber-300">השאלה הבאה:</strong> איך מעבירים את התכונות האלה בצורה חכמה ומסודרת (בלי לערבב הכול)?
         </span>
         <span className="text-xs font-black text-emerald-300 shrink-0">
           המימוש בשקף הבא ←
