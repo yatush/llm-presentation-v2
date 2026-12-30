@@ -10,18 +10,18 @@ const SENTENCE = [
   { word: 'אדום', traitHint: 'צבע אדום', color: '#FBBF24' },
 ];
 
-// Target card of "אדום" once it absorbs traits from all preceding words
+// Target card of "אדום" once each preceding word passes PART of its traits (balanced!)
 const FULL_RED_TRAITS: Record<TraitKey, number> = {
-  animal: 80,
-  home: 55,
-  edible: -95,
-  chaos: 70,
-  metal: -85,
-  speed: 95,
-  redColor: 100,
-  toyBall: 100,
-  action: 95,
-  outdoors: 98,
+  animal: 45,
+  home: 30,
+  edible: -60,
+  chaos: 40,
+  metal: -55,
+  speed: 55,
+  redColor: 95,
+  toyBall: 75,
+  action: 50,
+  outdoors: 65,
 };
 
 export const Slide06SentenceTrick: React.FC = () => {
