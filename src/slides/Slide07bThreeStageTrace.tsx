@@ -14,7 +14,7 @@ import { BipolarBar, FUN_TRAITS, formatSigned, type TraitKey } from './Slide04Wo
 
 type Traits = Record<TraitKey, number>;
 
-// --- Exact 10-Trait Snapshots per Word across Stage 0 -> 1 -> 2 -> 3 ---
+// --- Realistic, gradual 10-Trait Snapshots per Word across Stage 0 -> 1 -> 2 -> 3 ---
 const BASE_DOG: Traits = { animal: 95, home: 85, edible: -100, chaos: 80, metal: -95, speed: 85, redColor: -85, toyBall: 75, action: 35, outdoors: 85 };
 const BASE_FAST: Traits = { animal: 0, home: 0, edible: 0, chaos: 20, metal: 0, speed: 100, redColor: 0, toyBall: 0, action: 60, outdoors: 30 };
 const BASE_CAUGHT: Traits = { animal: 0, home: 0, edible: 0, chaos: 25, metal: 0, speed: 85, redColor: 0, toyBall: 45, action: 100, outdoors: 40 };
@@ -23,20 +23,20 @@ const BASE_RED: Traits = { animal: 0, home: 0, edible: 0, chaos: 0, metal: 0, sp
 
 const S0_CARDS: Traits[] = [BASE_DOG, BASE_FAST, BASE_CAUGHT, BASE_BALL, BASE_RED];
 
-// Stage 1: "המהיר" absorbs "הכלב"; "אדום" absorbs "כדור"
-const S1_FAST: Traits = { animal: 90, home: 75, edible: -90, chaos: 75, metal: -85, speed: 100, redColor: -70, toyBall: 65, action: 55, outdoors: 80 };
-const S1_RED: Traits = { animal: -75, home: 10, edible: -80, chaos: 25, metal: -70, speed: 65, redColor: 100, toyBall: 95, action: 35, outdoors: 85 };
+// Stage 1: gentle partial updates! "המהיר" absorbs part of "הכלב"; "אדום" absorbs only a little of "כדור"
+const S1_FAST: Traits = { animal: 50, home: 40, edible: -45, chaos: 45, metal: -40, speed: 100, redColor: -30, toyBall: 30, action: 55, outdoors: 50 };
+const S1_RED: Traits = { animal: -15, home: 5, edible: -20, chaos: 10, metal: -15, speed: 15, redColor: 98, toyBall: 35, action: 10, outdoors: 20 };
 const S1_CARDS: Traits[] = [BASE_DOG, S1_FAST, BASE_CAUGHT, BASE_BALL, S1_RED];
 
-// Stage 2: "תפס" absorbs "המהיר" (= fast dog!), "כדור" absorbs "תפס" (= caught toy ball!), "אדום" absorbs motion
-const S2_CAUGHT: Traits = { animal: 90, home: 70, edible: -90, chaos: 75, metal: -85, speed: 95, redColor: -60, toyBall: 65, action: 100, outdoors: 85 };
-const S2_BALL: Traits = { animal: -75, home: 15, edible: -95, chaos: 45, metal: -80, speed: 90, redColor: 0, toyBall: 100, action: 95, outdoors: 92 };
-const S2_RED: Traits = { animal: -20, home: 25, edible: -90, chaos: 45, metal: -80, speed: 80, redColor: 100, toyBall: 100, action: 70, outdoors: 90 };
+// Stage 2: builds on Stage 1! "תפס" absorbs part of "המהיר" (= fast dog); "כדור" absorbs "תפס"; "אדום" shifts a bit more
+const S2_CAUGHT: Traits = { animal: 35, home: 25, edible: -35, chaos: 45, metal: -30, speed: 90, redColor: -20, toyBall: 50, action: 100, outdoors: 55 };
+const S2_BALL: Traits = { animal: -80, home: 15, edible: -95, chaos: 40, metal: -80, speed: 85, redColor: 0, toyBall: 100, action: 70, outdoors: 90 };
+const S2_RED: Traits = { animal: -5, home: 15, edible: -40, chaos: 20, metal: -35, speed: 35, redColor: 96, toyBall: 55, action: 30, outdoors: 40 };
 const S2_CARDS: Traits[] = [BASE_DOG, S1_FAST, S2_CAUGHT, S2_BALL, S2_RED];
 
-// Stage 3: "כדור" & "אדום" absorb the full story!
-const S3_BALL: Traits = { animal: 75, home: 50, edible: -95, chaos: 65, metal: -85, speed: 95, redColor: -10, toyBall: 100, action: 95, outdoors: 95 };
-const S3_RED: Traits = { animal: 80, home: 55, edible: -95, chaos: 70, metal: -85, speed: 95, redColor: 100, toyBall: 100, action: 95, outdoors: 98 };
+// Stage 3: builds on Stage 2! "אדום" lands cleanly on the balanced final card from Slide 6!
+const S3_BALL: Traits = { animal: 20, home: 25, edible: -90, chaos: 50, metal: -75, speed: 88, redColor: -5, toyBall: 100, action: 80, outdoors: 92 };
+const S3_RED: Traits = { animal: 45, home: 30, edible: -60, chaos: 40, metal: -55, speed: 55, redColor: 95, toyBall: 75, action: 50, outdoors: 65 };
 const S3_CARDS: Traits[] = [BASE_DOG, S1_FAST, S2_CAUGHT, S3_BALL, S3_RED];
 
 interface WordState {
@@ -115,13 +115,13 @@ const STAGES: StageSpec[] = [
       {
         from: 'הכלב',
         to: 'המהיר',
-        detail: 'מומחה שמות תואר מעביר את תכונות ה"כלב" אל "המהיר" (חיה קופצת ל-+90!).',
+        detail: 'מומחה שמות תואר מעביר חלק מתכונות ה"כלב" אל "המהיר" (חיה עולה בעדינות ל-+50).',
         color: '#38BDF8',
       },
       {
         from: 'כדור',
         to: 'אדום',
-        detail: 'מעביר את תכונות ה"כדור" אל "אדום" (משחק/כדור קופץ ל-+95!).',
+        detail: 'מעביר חלק קטן מתכונות ה"כדור" אל "אדום" (משחק/כדור עולה רק ל-+35 — שינוי עדין!).',
         color: '#34D399',
       },
     ],
@@ -160,13 +160,13 @@ const STAGES: StageSpec[] = [
       {
         from: 'המהיר (כבר = כלב מהיר!)',
         to: 'תפס',
-        detail: 'מעביר ל"תפס" את מי שביצע אותה — כולל הכלב משלב 1 (חיה ב"תפס" קופצת ל-+90!).',
+        detail: 'מעביר ל"תפס" חלק ממי שביצע אותה — כולל הכלב משלב 1 (חיה ב"תפס" עולה ל-+35).',
         color: '#FBBF24',
       },
       {
         from: 'תפס',
         to: 'כדור',
-        detail: 'מעביר ל"כדור" פעולת תפיסה מהירה (+95).',
+        detail: 'מעביר ל"כדור" פעולת תפיסה מהירה (פעולה עולה מ-+40 ל-+70).',
         color: '#C084FC',
       },
     ],
@@ -200,7 +200,7 @@ const STAGES: StageSpec[] = [
       {
         from: 'תפס (כבר = כלב מהיר תפס!)',
         to: 'אדום',
-        detail: 'הכלב והפעולה מגיעים ל"אדום" (חיה קופצת מ--20 ל-+80!).',
+        detail: 'הכלב והפעולה מגיעים סוף-סוף ל"אדום" (חיה עולה מ--5 ל-+45, פעולה ל-+50!).',
         color: '#34D399',
       },
       {
@@ -215,7 +215,7 @@ const STAGES: StageSpec[] = [
       {
         target: 'אדום',
         before: 'כלב מהיר + תפיסה + כדור משחק אדום',
-        after: 'פתרון סתירה: לא חפץ דומם בבית ← משחק בחוץ / בחצר (+98)!',
+        after: 'פתרון סתירה: לא חפץ דומם בבית ← משחק בחוץ / בחצר (+65)!',
         isConflict: true,
       },
     ],
