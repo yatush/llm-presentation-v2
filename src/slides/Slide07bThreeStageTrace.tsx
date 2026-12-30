@@ -10,6 +10,34 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react';
+import { BipolarBar, FUN_TRAITS, formatSigned, type TraitKey } from './Slide04WordsToNumbers';
+
+type Traits = Record<TraitKey, number>;
+
+// --- Exact 10-Trait Snapshots per Word across Stage 0 -> 1 -> 2 -> 3 ---
+const BASE_DOG: Traits = { animal: 95, home: 85, edible: -100, chaos: 80, metal: -95, speed: 85, redColor: -85, toyBall: 75, action: 35, outdoors: 85 };
+const BASE_FAST: Traits = { animal: 0, home: 0, edible: 0, chaos: 20, metal: 0, speed: 100, redColor: 0, toyBall: 0, action: 60, outdoors: 30 };
+const BASE_CAUGHT: Traits = { animal: 0, home: 0, edible: 0, chaos: 25, metal: 0, speed: 85, redColor: 0, toyBall: 45, action: 100, outdoors: 40 };
+const BASE_BALL: Traits = { animal: -90, home: 10, edible: -95, chaos: 30, metal: -80, speed: 75, redColor: 0, toyBall: 100, action: 40, outdoors: 90 };
+const BASE_RED: Traits = { animal: 0, home: 0, edible: 0, chaos: 0, metal: 0, speed: 0, redColor: 100, toyBall: 0, action: 0, outdoors: 0 };
+
+const S0_CARDS: Traits[] = [BASE_DOG, BASE_FAST, BASE_CAUGHT, BASE_BALL, BASE_RED];
+
+// Stage 1: "המהיר" absorbs "הכלב"; "אדום" absorbs "כדור"
+const S1_FAST: Traits = { animal: 90, home: 75, edible: -90, chaos: 75, metal: -85, speed: 100, redColor: -70, toyBall: 65, action: 55, outdoors: 80 };
+const S1_RED: Traits = { animal: -75, home: 10, edible: -80, chaos: 25, metal: -70, speed: 65, redColor: 100, toyBall: 95, action: 35, outdoors: 85 };
+const S1_CARDS: Traits[] = [BASE_DOG, S1_FAST, BASE_CAUGHT, BASE_BALL, S1_RED];
+
+// Stage 2: "תפס" absorbs "המהיר" (= fast dog!), "כדור" absorbs "תפס" (= caught toy ball!), "אדום" absorbs motion
+const S2_CAUGHT: Traits = { animal: 90, home: 70, edible: -90, chaos: 75, metal: -85, speed: 95, redColor: -60, toyBall: 65, action: 100, outdoors: 85 };
+const S2_BALL: Traits = { animal: -75, home: 15, edible: -95, chaos: 45, metal: -80, speed: 90, redColor: 0, toyBall: 100, action: 95, outdoors: 92 };
+const S2_RED: Traits = { animal: -20, home: 25, edible: -90, chaos: 45, metal: -80, speed: 80, redColor: 100, toyBall: 100, action: 70, outdoors: 90 };
+const S2_CARDS: Traits[] = [BASE_DOG, S1_FAST, S2_CAUGHT, S2_BALL, S2_RED];
+
+// Stage 3: "כדור" & "אדום" absorb the full story!
+const S3_BALL: Traits = { animal: 75, home: 50, edible: -95, chaos: 65, metal: -85, speed: 95, redColor: -10, toyBall: 100, action: 95, outdoors: 95 };
+const S3_RED: Traits = { animal: 80, home: 55, edible: -95, chaos: 70, metal: -85, speed: 95, redColor: 100, toyBall: 100, action: 95, outdoors: 98 };
+const S3_CARDS: Traits[] = [BASE_DOG, S1_FAST, S2_CAUGHT, S3_BALL, S3_RED];
 
 interface WordState {
   word: string;
@@ -24,6 +52,8 @@ interface StageSpec {
   title: string;
   dependencyNote: string;
   words: WordState[];
+  cards: Traits[];
+  prevCards: Traits[];
   transferTitle: string;
   transfers: Array<{ from: string; to: string; detail: string; color: string }>;
   logicTitle: string;
@@ -35,15 +65,17 @@ const STAGES: StageSpec[] = [
   {
     id: 0,
     pill: 'התחלה (לפני השלבים)',
-    title: 'כל מילה מתחילה לבד — רק עם המשמעות הבסיסית שלה',
-    dependencyNote: 'עדיין לא עברנו אף טרנספורמר — אף מילה לא יודעת מה המילים האחרות במשפט.',
+    title: 'כל מילה מתחילה לבד — רק עם הכרטיס הבסיסי שלה',
+    dependencyNote: 'לחצו על כל מילה למעלה להציץ בכרטיס שלה!',
     words: [
       { word: 'הכלב', meaning: 'חיה (כלב)' },
       { word: 'המהיר', meaning: 'מהירות (של מי?)' },
-      { word: 'תפס', meaning: 'פעולת תפיסה (מי? מה?)' },
-      { word: 'כדור', meaning: 'כדור משחק או תרופה?!' },
+      { word: 'תפס', meaning: 'פעולת תפיסה' },
+      { word: 'כדור', meaning: 'משחק או תרופה?!' },
       { word: 'אדום', meaning: 'רק צבע אדום' },
     ],
+    cards: S0_CARDS,
+    prevCards: S0_CARDS,
     transferTitle: 'לפני שלב 1: אין עדיין העברת תכונות',
     transfers: [
       {
@@ -58,7 +90,7 @@ const STAGES: StageSpec[] = [
       {
         target: 'כדור',
         before: 'דו-משמעי!',
-        after: 'יכול להיות כדור משחק או כדור תרופה — אין מספיק מידע.',
+        after: 'יכול להיות כדור משחק או כדור תרופה — אין עדיין הקשר.',
         isConflict: true,
       },
     ],
@@ -67,27 +99,29 @@ const STAGES: StageSpec[] = [
   {
     id: 1,
     pill: 'שלב 1 (טרנספורמר 1)',
-    title: 'שלב 1: חיבורים ראשונים וצמודים בין מילים שכנות',
-    dependencyNote: 'השלב הראשון מחבר זוגות פשוטים — והתוצאות שלו יהיו חומר הגלם לשלב 2!',
+    title: 'שלב 1: חיבורים צמודים בין מילים שכנות',
+    dependencyNote: 'התוצאות של שלב 1 יהיו חומר הגלם לשלב 2!',
     words: [
       { word: 'הכלב', meaning: 'חיה (כלב)' },
       { word: 'המהיר', meaning: 'כלב שרץ מהר!', updated: true },
-      { word: 'תפס', meaning: 'פעולת תפיסה (עדיין לבד)' },
-      { word: 'כדור', meaning: 'כדור משחק או תרופה?!' },
-      { word: 'אדום', meaning: 'כדור אדום (משחק/תרופה?)', updated: true },
+      { word: 'תפס', meaning: 'פעולת תפיסה (לבד)' },
+      { word: 'כדור', meaning: 'משחק או תרופה?!' },
+      { word: 'אדום', meaning: 'כדור אדום', updated: true },
     ],
+    cards: S1_CARDS,
+    prevCards: S0_CARDS,
     transferTitle: 'חלק א׳: העברת תכונות בשלב 1',
     transfers: [
       {
         from: 'הכלב',
         to: 'המהיר',
-        detail: 'מומחה שמות תואר מעביר את תכונות ה"כלב" אל "המהיר".',
+        detail: 'מומחה שמות תואר מעביר את תכונות ה"כלב" אל "המהיר" (חיה קופצת ל-+90!).',
         color: '#38BDF8',
       },
       {
         from: 'כדור',
         to: 'אדום',
-        detail: 'מומחה שמות תואר מעביר את תכונות ה"כדור" אל "אדום".',
+        detail: 'מעביר את תכונות ה"כדור" אל "אדום" (משחק/כדור קופץ ל-+95!).',
         color: '#34D399',
       },
     ],
@@ -100,18 +134,18 @@ const STAGES: StageSpec[] = [
       },
       {
         target: 'אדום',
-        before: 'צבע אדום + כדור',
+        before: 'אדום + כדור',
         after: 'עדיין יכול להיות כדור משחק אדום או גלולה אדומה...',
         isConflict: true,
       },
     ],
-    nextWordGuess: 'ועגול / לבליעה (עדיין לא יודע שזה משחק!)',
+    nextWordGuess: 'ועגול (38%) / בחצר! (22%)',
   },
   {
     id: 2,
     pill: 'שלב 2 (טרנספורמר 2)',
     title: 'שלב 2: מסתמכים על שלב 1 — ופותרים את חידת ה"כדור"!',
-    dependencyNote: 'תלוי בשלב 1! רק כי "המהיר" כבר קיבל את הכלב בשלב 1, "תפס" מקבל עכשיו את כל "הכלב המהיר"!',
+    dependencyNote: 'תלוי בשלב 1! רק כי "המהיר" קיבל את הכלב בשלב 1, "תפס" מקבל את "הכלב המהיר"!',
     words: [
       { word: 'הכלב', meaning: 'חיה (כלב)' },
       { word: 'המהיר', meaning: 'כלב שרץ מהר!' },
@@ -119,18 +153,20 @@ const STAGES: StageSpec[] = [
       { word: 'כדור', meaning: 'כדור משחק שנתפס!', updated: true, resolvedConflict: true },
       { word: 'אדום', meaning: 'כדור אדום בתנועה', updated: true },
     ],
+    cards: S2_CARDS,
+    prevCards: S1_CARDS,
     transferTitle: 'חלק א׳: העברת תכונות בשלב 2 (על בסיס שלב 1!)',
     transfers: [
       {
         from: 'המהיר (כבר = כלב מהיר!)',
         to: 'תפס',
-        detail: 'מומחה פעולות מעביר ל"תפס" את מי שביצע אותה — כולל הכלב משלב 1!',
+        detail: 'מעביר ל"תפס" את מי שביצע אותה — כולל הכלב משלב 1 (חיה ב"תפס" קופצת ל-+90!).',
         color: '#FBBF24',
       },
       {
         from: 'תפס',
         to: 'כדור',
-        detail: 'מעביר ל"כדור" שמישהו תפס אותו תוך כדי תנועה מהירה.',
+        detail: 'מעביר ל"כדור" פעולת תפיסה מהירה (+95).',
         color: '#C084FC',
       },
     ],
@@ -142,11 +178,6 @@ const STAGES: StageSpec[] = [
         after: 'פתרון סתירה: לא תופסים תרופה בריצה ← 100% כדור משחק!',
         isConflict: true,
       },
-      {
-        target: 'תפס',
-        before: 'כלב מהיר + תפיסה',
-        after: 'מחדד: סצנת משחק אנרגטית של כלב!',
-      },
     ],
     nextWordGuess: 'בחצר! (39%) / ועגול (28%)',
   },
@@ -154,20 +185,22 @@ const STAGES: StageSpec[] = [
     id: 3,
     pill: 'שלב 3 (טרנספורמר 3)',
     title: 'שלב 3: מסתמכים על שלב 2 — כל הסיפור נכנס לתוך "אדום"!',
-    dependencyNote: 'תלוי בשלב 2! עכשיו "תפס" כבר מכיל את הכלב המהיר ו"כדור" כבר הוכרע ככדור משחק — ושניהם עוברים ל"אדום"!',
+    dependencyNote: 'תלוי בשלב 2! "תפס" (כלב מהיר) + "כדור" (משחק) עוברים יחד ל"אדום"!',
     words: [
       { word: 'הכלב', meaning: 'חיה (כלב)' },
       { word: 'המהיר', meaning: 'כלב שרץ מהר!' },
       { word: 'תפס', meaning: 'כלב מהיר תפס!' },
       { word: 'כדור', meaning: 'כדור משחק שכלב תפס!', updated: true },
-      { word: 'אדום', meaning: 'כלב מהיר תפס כדור משחק אדום (בחוץ!)', updated: true, resolvedConflict: true },
+      { word: 'אדום', meaning: 'כלב מהיר תפס כדור אדום!', updated: true, resolvedConflict: true },
     ],
+    cards: S3_CARDS,
+    prevCards: S2_CARDS,
     transferTitle: 'חלק א׳: העברת תכונות בשלב 3 (על בסיס שלב 2!)',
     transfers: [
       {
         from: 'תפס (כבר = כלב מהיר תפס!)',
         to: 'אדום',
-        detail: 'הכלב והפעולה מגיעים סוף-סוף עד למילה האחרונה במשפט!',
+        detail: 'הכלב והפעולה מגיעים ל"אדום" (חיה קופצת מ--20 ל-+80!).',
         color: '#34D399',
       },
       {
@@ -182,17 +215,22 @@ const STAGES: StageSpec[] = [
       {
         target: 'אדום',
         before: 'כלב מהיר + תפיסה + כדור משחק אדום',
-        after: 'פתרון סתירה: לא חפץ דומם בבית ← משחק בחוץ / בחצר!',
+        after: 'פתרון סתירה: לא חפץ דומם בבית ← משחק בחוץ / בחצר (+98)!',
         isConflict: true,
       },
     ],
-    nextWordGuess: '"בחצר!" (ניחוש מדויק!)',
+    nextWordGuess: '"בחצר!" (67% — ניחוש מדויק!)',
   },
 ];
 
 export const Slide07bThreeStageTrace: React.FC = () => {
   const [stageIdx, setStageIdx] = useState<number>(0);
+  const [selectedWord, setSelectedWord] = useState<number>(4); // Default: "אדום"
   const stage = STAGES[stageIdx];
+
+  const activeWordCard = stage.cards[selectedWord];
+  const prevWordCard = stage.prevCards[selectedWord];
+  const wordMeta = stage.words[selectedWord];
 
   const goToVisualTrack = () => {
     window.dispatchEvent(new CustomEvent('v2-goto-slide', { detail: 'building-impl' }));
@@ -237,10 +275,10 @@ export const Slide07bThreeStageTrace: React.FC = () => {
         })}
       </div>
 
-      {/* Live 5-Word Meaning Strip — shows how each word's understanding evolves across stages! */}
-      <div className="p-2.5 rounded-3xl bg-[#0E1320] border border-slate-700/80 space-y-2">
+      {/* Clickable 5-Word Strip — click any word to inspect its live 10-trait card! */}
+      <div className="p-2 rounded-3xl bg-[#0E1320] border border-slate-700/80 space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <span className="text-xs md:text-sm font-black text-white">{stage.title}</span>
+          <span className="text-xs font-black text-white">{stage.title}</span>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-[11px] font-black text-amber-200">
             <Link2 className="w-3.5 h-3.5" />
             <span>{stage.dependencyNote}</span>
@@ -249,22 +287,26 @@ export const Slide07bThreeStageTrace: React.FC = () => {
 
         <div className="grid grid-cols-5 gap-2">
           {stage.words.map((w, idx) => {
-            const isLast = idx === 4;
+            const isSel = selectedWord === idx;
             return (
-              <div
+              <button
                 key={w.word}
-                className={`p-2.5 rounded-2xl border-2 text-center flex flex-col justify-between gap-1 transition-all duration-300 ${
-                  w.resolvedConflict
-                    ? 'bg-emerald-950/55 border-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.2)]'
+                type="button"
+                onClick={() => setSelectedWord(idx)}
+                className={`p-2 rounded-2xl border-2 text-center flex flex-col justify-between gap-0.5 transition-all cursor-pointer ${
+                  isSel
+                    ? 'bg-amber-400/20 border-amber-400 shadow-[0_0_16px_rgba(251,191,36,0.25)] scale-[1.02]'
+                    : w.resolvedConflict
+                    ? 'bg-emerald-950/50 border-emerald-400/70 hover:border-emerald-300'
                     : w.updated
-                    ? 'bg-sky-950/55 border-sky-400 shadow'
-                    : isLast
-                    ? 'bg-amber-950/25 border-amber-400/50'
-                    : 'bg-[#07090F] border-slate-800'
+                    ? 'bg-sky-950/50 border-sky-400/70 hover:border-sky-300'
+                    : 'bg-[#07090F] border-slate-800 hover:border-slate-600'
                 }`}
               >
                 <div className="flex items-center justify-center gap-1.5">
-                  <span className="text-base font-black text-white">{w.word}</span>
+                  <span className={`text-sm md:text-base font-black ${isSel ? 'text-amber-200' : 'text-white'}`}>
+                    {w.word}
+                  </span>
                   {w.updated && (
                     <span className="px-1.5 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[9px] font-black">
                       התעדכן!
@@ -272,8 +314,10 @@ export const Slide07bThreeStageTrace: React.FC = () => {
                   )}
                 </div>
                 <div
-                  className={`text-xs font-bold leading-snug ${
-                    w.resolvedConflict
+                  className={`text-[11px] font-bold leading-tight truncate ${
+                    isSel
+                      ? 'text-white'
+                      : w.resolvedConflict
                       ? 'text-emerald-200'
                       : w.updated
                       ? 'text-sky-200'
@@ -282,71 +326,119 @@ export const Slide07bThreeStageTrace: React.FC = () => {
                 >
                   {w.meaning}
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
       </div>
 
-      {/* Main Split: Part A (Transfers in this Stage) | Part B (Internal Logic & Conflict Resolution) */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-        {/* Right (6 cols): Trait Transfers */}
-        <div className="md:col-span-6 p-3.5 rounded-3xl bg-[#0E1320] border-2 border-sky-500/40 flex flex-col justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-black text-sky-300">
-            <Layers className="w-4 h-4" />
-            <span>{stage.transferTitle}</span>
+      {/* Main Split: Stage Logic (7 cols) | Live 10-Trait Card of Selected Word (5 cols) */}
+      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+        {/* Right (7 cols): Transfers + Internal Logic & Conflict Resolution */}
+        <div className="md:col-span-7 flex flex-col justify-between gap-2">
+          {/* Part A: Trait Transfers */}
+          <div className="flex-1 p-3 rounded-3xl bg-[#0E1320] border-2 border-sky-500/40 flex flex-col justify-between gap-1.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-black text-sky-300">
+              <Layers className="w-3.5 h-3.5" />
+              <span>{stage.transferTitle}</span>
+            </div>
+
+            <div className="space-y-1.5 my-auto">
+              {stage.transfers.map((tr) => (
+                <div
+                  key={`${tr.from}-${tr.to}`}
+                  className="px-3 py-2 rounded-2xl bg-[#07090F] border border-slate-800 space-y-0.5"
+                >
+                  <div className="flex items-center gap-2 text-xs font-black">
+                    <span style={{ color: tr.color }}>{tr.from}</span>
+                    <span className="text-slate-400">←</span>
+                    <span className="text-white px-2 py-0.5 rounded-lg bg-white/10">{tr.to}</span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-300 leading-snug">{tr.detail}</p>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="space-y-2 my-auto">
-            {stage.transfers.map((tr) => (
-              <div
-                key={`${tr.from}-${tr.to}`}
-                className="p-3 rounded-2xl bg-[#07090F] border border-slate-800 space-y-1 animate-slide-up"
-              >
-                <div className="flex items-center gap-2 text-xs md:text-sm font-black">
-                  <span style={{ color: tr.color }}>{tr.from}</span>
-                  <span className="text-slate-400">←</span>
-                  <span className="text-white px-2 py-0.5 rounded-lg bg-white/10">{tr.to}</span>
+          {/* Part B: Internal Logic & Conflict Resolution */}
+          <div className="flex-1 p-3 rounded-3xl bg-gradient-to-b from-violet-950/40 to-[#0E1320] border-2 border-violet-400/45 flex flex-col justify-between gap-1.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-black text-violet-300">
+              <Brain className="w-3.5 h-3.5" />
+              <span>{stage.logicTitle}</span>
+            </div>
+
+            <div className="space-y-1.5 my-auto">
+              {stage.logicNotes.map((ln) => (
+                <div
+                  key={`${ln.target}-${ln.before}`}
+                  className={`px-3 py-2 rounded-2xl border space-y-0.5 ${
+                    ln.isConflict
+                      ? 'bg-emerald-950/30 border-emerald-400/45'
+                      : 'bg-[#07090F] border-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-black text-amber-300">בכרטיס של "{ln.target}":</span>
+                    <span className="text-[11px] font-bold text-slate-400">{ln.before}</span>
+                  </div>
+                  <p className="text-xs font-black text-white leading-snug">{ln.after}</p>
                 </div>
-                <p className="text-xs font-bold text-slate-300 leading-snug">{tr.detail}</p>
-              </div>
-            ))}
+              ))}
+            </div>
+
+            <div className="px-3 py-1 rounded-xl bg-[#07090F] border border-slate-800 flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-slate-400">הניחוש של "אדום" בסוף שלב זה:</span>
+              <span className="font-black text-emerald-300 inline-flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                {stage.nextWordGuess}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Left (6 cols): Internal Sanity Check & Conflict Resolution */}
-        <div className="md:col-span-6 p-3.5 rounded-3xl bg-gradient-to-b from-violet-950/40 to-[#0E1320] border-2 border-violet-400/45 flex flex-col justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-black text-violet-300">
-            <Brain className="w-4 h-4" />
-            <span>{stage.logicTitle}</span>
+        {/* Left (5 cols): Live 10-Trait Card of ANY Selected Word (with +delta!) */}
+        <div className="md:col-span-5 px-4 py-3 rounded-3xl bg-[#0E1320] border-2 border-amber-400/45 flex flex-col justify-between gap-1.5">
+          <div className="flex items-center justify-between gap-2 pb-1 border-b border-slate-800">
+            <div className="flex items-center gap-1.5">
+              <span className="text-sm font-black text-amber-300">כרטיס "{wordMeta.word}":</span>
+              {wordMeta.updated && (
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black">
+                  התעדכן!
+                </span>
+              )}
+            </div>
+            <span className="text-[11px] font-bold text-slate-400">לחצו על כל מילה למעלה</span>
           </div>
 
-          <div className="space-y-2 my-auto">
-            {stage.logicNotes.map((ln) => (
-              <div
-                key={`${ln.target}-${ln.before}`}
-                className={`p-3 rounded-2xl border space-y-1 animate-slide-up ${
-                  ln.isConflict
-                    ? 'bg-emerald-950/30 border-emerald-400/45'
-                    : 'bg-[#07090F] border-slate-800'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-black text-amber-300">בכרטיס של "{ln.target}":</span>
-                  <span className="text-[11px] font-bold text-slate-400">{ln.before}</span>
+          <div className="flex flex-col gap-1 my-auto">
+            {FUN_TRAITS.map((tr) => {
+              const val = activeWordCard[tr.key];
+              const delta = stageIdx > 0 ? val - prevWordCard[tr.key] : 0;
+              return (
+                <div key={tr.key} className="flex items-center gap-2">
+                  <span className="w-32 text-right text-xs font-black truncate shrink-0" style={{ color: tr.color }}>
+                    {tr.label}
+                  </span>
+                  <BipolarBar value={val} posColor={tr.color} heightClass="h-2.5" />
+                  <span
+                    dir="ltr"
+                    className={`w-10 text-right font-mono text-xs font-black shrink-0 ${
+                      val > 0 ? 'text-emerald-300' : val < 0 ? 'text-rose-400' : 'text-slate-500'
+                    }`}
+                  >
+                    {formatSigned(val)}
+                  </span>
+                  <span
+                    dir="ltr"
+                    className={`w-10 text-right font-mono text-[10px] font-black shrink-0 ${
+                      delta > 0 ? 'text-amber-300' : delta < 0 ? 'text-rose-300' : 'text-slate-700'
+                    }`}
+                  >
+                    {delta !== 0 ? `(${formatSigned(delta)})` : ''}
+                  </span>
                 </div>
-                <p className="text-xs md:text-sm font-black text-white leading-snug">{ln.after}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Guess preview at end of this stage */}
-          <div className="px-3 py-1.5 rounded-xl bg-[#07090F] border border-slate-800 flex items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-slate-400">הניחוש של "אדום" בסוף שלב זה:</span>
-            <span className="font-black text-emerald-300 inline-flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              {stage.nextWordGuess}
-            </span>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -376,7 +468,6 @@ export const Slide07bThreeStageTrace: React.FC = () => {
           )}
         </div>
 
-        {/* Fork buttons right here too when presenter finishes Stage 3 */}
         <div className="flex items-center gap-2">
           <button
             type="button"
